@@ -67,7 +67,7 @@
   height: 4rem;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-youtube-play);
+  background: black;
   font-size: 1.25rem;
   transition: transform var(--motion-fast) ease;
 }
