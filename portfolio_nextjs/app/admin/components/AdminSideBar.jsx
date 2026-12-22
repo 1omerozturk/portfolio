@@ -3,12 +3,13 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "../../components/ThemeToggle";
-import { FiGrid, FiUser, FiShare2, FiBookOpen, FiBriefcase, FiFolder, FiCode, FiLink, FiAward, FiEdit3, FiGlobe, FiHeart, FiMail, FiExternalLink, FiLogOut } from "react-icons/fi";
+import { FiGrid, FiUser, FiShare2, FiBookOpen, FiBriefcase, FiFolder, FiCode, FiLink, FiAward, FiEdit3, FiGlobe, FiHeart, FiMail, FiExternalLink, FiLogOut, FiCompass, FiInbox } from "react-icons/fi";
 
 const links = [
   ["Genel bakış", "", FiGrid], ["Hakkımda", "/about", FiUser], ["Sosyal bağlantılar", "/social", FiShare2],
   ["Eğitim", "/educations", FiBookOpen], ["Deneyim", "/experiences", FiBriefcase], ["Projeler", "/projects", FiFolder],
   ["Yetenekler", "/skills", FiCode], ["İçerikler", "/contents", FiLink], ["Sertifikalar", "/certificates", FiAward],
+  ["YurtPusula", "/applications/yurtpusula", FiCompass], ["Uygulama talepleri", "/app-requests", FiInbox],
   ["Blog", "/blogs", FiEdit3], ["Diller", "/languages", FiGlobe], ["Hobiler", "/hobbies", FiHeart], ["Mesajlar", "/contacts", FiMail],
 ];
 

@@ -20,6 +20,12 @@ lint-report.json
 
 *.md
 
+# YurtPusula release preparation documents
+!YURTPUSULA-PLAY-PLAN.md
+!YURTPUSULA-PLAY-REVIEW.md
+!YURTPUSULA-API.md
+!YURTPUSULA-TEST-TTL.md
+
 # next.js
 /.next/
 /out/

@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { getYurtPusulaPages } from "./applications/publicPages";
+import { appPageKeys } from "./applications/types";
 import {
   API_BASE_URL,
   PUBLIC_API_TIMEOUT_MS,
@@ -23,6 +25,7 @@ const publicRoutes = [
   "/blog",
   "/contents",
   "/contact",
+  "/yurtpusula",
 ];
 
 const apiUrl = API_BASE_URL;
@@ -68,9 +71,10 @@ async function getPublicEntries(endpoint: string, collectionKey: string) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, blogs] = await Promise.all([
+  const [projects, blogs, application] = await Promise.all([
     getPublicEntries("/user/projects", "projects"),
     getPublishedBlogs(),
+    getYurtPusulaPages(),
   ]);
 
   const detailRoutes = [
@@ -110,6 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         route === "" ? ("weekly" as const) : ("monthly" as const),
       priority: route === "" ? 1 : 0.6,
     })),
+    ...(application.status === "ok" ? appPageKeys.map(page => ({ url: `${siteUrl}/yurtpusula/${page}`, changeFrequency: "yearly" as const, priority: 0.4 })) : []),
     ...detailRoutes.filter((route) => {
       if (seenUrls.has(route.url)) return false;
       seenUrls.add(route.url);
@@ -121,8 +126,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const normalizedPath = path === "/" ? "" : path.replace(/\/$/, "");
 
-    const tr = `${siteUrl}/tr${normalizedPath}`;
-    const en = `${siteUrl}/en${normalizedPath}`;
+    const tr = `${siteUrl}${localizedPath(normalizedPath || "/", "tr")}`;
+    const en = `${siteUrl}${localizedPath(normalizedPath || "/", "en")}`;
 
     const alternates = {
       languages: {

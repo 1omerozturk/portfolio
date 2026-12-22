@@ -116,6 +116,8 @@ router.get('/blogs/:id', admin, getAdminBlogById)
 router.put('/blogs/:id', admin, validateBlog, updateBlog)
 router.delete('/blogs/:id', admin, deleteBlog)
 
+require('./yurtpusulaRoutes').registerAdmin(router)
+
 module.exports = router
 
 

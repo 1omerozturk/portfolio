@@ -68,6 +68,8 @@ router.put('/blogs/:id/likes', rateLimit({ limit: 30, windowMs: 60000 }), blogLi
 // message posting
 router.post('/messages', rateLimit({ limit: 5, windowMs: 60 * 1000 }), postMessage)
 
+require('./yurtpusulaRoutes').registerPublic(router)
+
 module.exports = router
 
 

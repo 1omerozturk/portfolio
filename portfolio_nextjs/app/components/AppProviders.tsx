@@ -19,6 +19,8 @@ export default function AppProviders({
   const pathname = usePathname();
   const dictionary = getDictionary(localeFromPath(pathname));
   const isAdminRoute = pathname.startsWith("/admin");
+  const publicPath = pathname.replace(/^\/en(?=\/|$)/, "");
+  const isApplicationRoute = publicPath === "/yurtpusula" || publicPath.startsWith("/yurtpusula/");
 
   return (
     <ThemeProvider>
@@ -28,7 +30,7 @@ export default function AppProviders({
       {isAdminRoute ? children : <div id="page-content" tabIndex={-1}>{children}</div>}
       {!isAdminRoute && publicFooter}
       {!isAdminRoute && <ScrollToTopButton />}
-      {!isAdminRoute && <InteractiveBackdrop />}
+      {!isAdminRoute && !isApplicationRoute && <InteractiveBackdrop />}
     </ThemeProvider>
   );
 }

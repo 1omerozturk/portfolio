@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Script from "next/script";
+import SiteAnalytics from "./components/SiteAnalytics";
 import "./globals.css";
 import AppProviders from "./components/AppProviders";
 import Footer from "./components/Footer";
@@ -107,13 +107,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitialization }} />
       </head>
       <body>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-E17H5FDP93"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-E17H5FDP93');`}
-        </Script>
+        <SiteAnalytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

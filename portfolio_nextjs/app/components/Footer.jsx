@@ -11,6 +11,7 @@ const navigation = [
   { href: "/projects", label: "Projeler" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "İletişim" },
+  { href: "/yurtpusula", label: "YurtPusula" },
 ];
 
 export default async function Footer() {
