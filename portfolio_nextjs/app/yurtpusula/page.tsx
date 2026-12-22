@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiCompass, FiShield, FiHelpCircle, FiUserMinus, FiArrowUpRight } from "react-icons/fi";
+import { FiCompass, FiShield, FiHelpCircle, FiUserMinus, FiArrowUpRight, FiFileText } from "react-icons/fi";
 import { getLocale } from "../i18n/server";
 import { localizedPath } from "../i18n/config";
 import { createLocalizedPageMetadata } from "../i18n/metadata";
@@ -11,6 +11,7 @@ export async function generateMetadata() {
 export default async function YurtPusulaHome() {
   const locale = await getLocale(); const en = locale === "en";
   const pages = [
+    { path: "terms-of-service", title: en ? "Terms of service" : "Hizmet şartları", description: en ? "Read the game rules and conditions for accounts, points, lives, ads and avatars." : "Oyun kuralları, yerel hesaplar, puanlar, canlar, reklamlar ve avatarların kullanım koşullarını incele.", icon: FiFileText },
     { path: "privacy-policy", title: en ? "Privacy policy" : "Gizlilik politikası", description: en ? "Understand local game data, advertising and support requests." : "Yerel oyun verileri, reklamlar ve destek talepleri hakkında bilgi al.", icon: FiShield },
     { path: "delete-account", title: en ? "Account & data deletion" : "Hesap ve veri silme", description: en ? "Find local deletion steps or ask for help with your data." : "Cihazındaki hesabı silme adımlarını öğren veya veri talebi ilet.", icon: FiUserMinus },
     { path: "support", title: en ? "Support" : "Destek", description: en ? "Report a problem, ask about quiz content or contact the developer." : "Bir sorunu bildir, quiz içeriği hakkında soru sor veya geliştiriciye ulaş.", icon: FiHelpCircle },

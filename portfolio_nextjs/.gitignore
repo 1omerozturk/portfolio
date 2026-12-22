@@ -21,10 +21,11 @@ lint-report.json
 *.md
 
 # YurtPusula release preparation documents
-!YURTPUSULA-PLAY-PLAN.md
-!YURTPUSULA-PLAY-REVIEW.md
-!YURTPUSULA-API.md
-!YURTPUSULA-TEST-TTL.md
+YURTPUSULA-PLAY-PLAN.md
+YURTPUSULA-PLAY-REVIEW.md
+YURTPUSULA-API.md
+YURTPUSULA-TEST-TTL.md
+YURTPUSULA-TERMS-REVIEW.md
 
 # next.js
 /.next/
@@ -54,3 +55,5 @@ CONTENT-CHECKLIST.md
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!YURTPUSULA-TERMS-REVIEW.md

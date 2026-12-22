@@ -11,19 +11,20 @@ import ArticleBody from "../../components/ArticleBody";
 import ApplicationRequestForm from "../../components/ApplicationRequestForm";
 
 type Props = { params: Promise<{ page: string }> };
-const labels = { "privacy-policy": ["Gizlilik politikası", "Privacy policy"], "delete-account": ["Hesap ve veri silme", "Account & data deletion"], support: ["Destek", "Support"] };
+const labels = { "privacy-policy": ["Gizlilik politikası", "Privacy policy"], "delete-account": ["Hesap ve veri silme", "Account & data deletion"], support: ["Destek", "Support"], "terms-of-service": ["Hizmet şartları", "Terms of service"] };
 function key(value: string): AppPageKey { if (!(appPageKeys as readonly string[]).includes(value)) notFound(); return value as AppPageKey; }
 export async function generateMetadata({ params }: Props) {
   const slug = key((await params).page); const en = (await getLocale()) === "en"; const result = await getYurtPusulaPages();
-  const source = result.status === "ok" ? result.data.pages[slug] : yurtPusulaDraft.pages[slug];
+  const publishedPage = result.status === "ok" ? result.data.pages[slug] : null;
+  const source = publishedPage?.content.trim() ? publishedPage : yurtPusulaDraft.pages[slug];
   const title = source ? (en && source.titleEn ? source.titleEn : source.title) : `YurtPusula ${labels[slug][en ? 1 : 0]}`;
   const metadata = await createLocalizedPageMetadata(title, en ? "YurtPusula privacy and support information from the developer." : "YurtPusula geliştiricisinden gizlilik ve destek bilgileri.", `/yurtpusula/${slug}`);
-  return { ...metadata, ...(result.status !== "ok" ? { robots: { index: false, follow: false } } : {}) };
+  return { ...metadata, ...(result.status !== "ok" || !publishedPage?.content.trim() ? { robots: { index: false, follow: false } } : {}) };
 }
 export default async function ApplicationPage({ params }: Props) {
   const slug = key((await params).page); const locale = await getLocale(); const en = locale === "en"; const result = await getYurtPusulaPages();
-  const preview = result.status !== "ok";
-  const document = result.status === "ok" ? result.data : yurtPusulaDraft; const page = document.pages[slug]; const englishAvailable = Boolean(page.contentEn.trim() && page.titleEn.trim());
+  const preview = result.status !== "ok" || !result.data.pages[slug].content.trim();
+  const document = result.status === "ok" ? result.data : yurtPusulaDraft; const page = preview ? yurtPusulaDraft.pages[slug] : document.pages[slug]; const englishAvailable = Boolean(page.contentEn.trim() && page.titleEn.trim());
   const title = en && englishAvailable ? page.titleEn : page.title;
   const content = resolvePageText(en && englishAvailable ? page.contentEn : page.content, document);
   const date = new Date(`${document.effectiveDate}T00:00:00Z`);
@@ -34,7 +35,7 @@ export default async function ApplicationPage({ params }: Props) {
     {preview && <p className="application-notice mb-5" role="note">{en ? "Draft preview. The published version is not currently available. Contact the developer by email for assistance." : "Taslak önizlemesi. Yayımlanmış sürüm şu anda mevcut değil veya yüklenemiyor. Yardım için geliştiriciye e-posta gönderebilirsiniz."}</p>}
     {en && !englishAvailable && <p className="application-notice mb-5" role="note">An English version is not available yet. The Turkish text is shown below.</p>}
     <article lang={en && !englishAvailable ? "tr" : locale} className="surface-card application-document" aria-label={title}><ArticleBody content={content} /></article>
-    {!preview && slug !== "privacy-policy" && <ApplicationRequestForm key={slug} type={slug === "support" ? "support" : "deletion"} email={document.supportEmail} retentionDays={document.requestRetentionDays} en={en} />}
+    {!preview && (slug === "support" || slug === "delete-account") && <ApplicationRequestForm key={slug} type={slug === "support" ? "support" : "deletion"} email={document.supportEmail} retentionDays={document.requestRetentionDays} en={en} />}
     <div className="application-contact"><FiMail aria-hidden="true" /><div><p>{en ? "Questions about your data?" : "Verilerinle ilgili sorun mu var?"}</p><a href={`mailto:${document.supportEmail}`} className="text-brand underline">{document.supportEmail}</a></div></div>
   </div></main>;
 }

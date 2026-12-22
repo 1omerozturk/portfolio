@@ -114,7 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         route === "" ? ("weekly" as const) : ("monthly" as const),
       priority: route === "" ? 1 : 0.6,
     })),
-    ...(application.status === "ok" ? appPageKeys.map(page => ({ url: `${siteUrl}/yurtpusula/${page}`, changeFrequency: "yearly" as const, priority: 0.4 })) : []),
+    ...(application.status === "ok" ? appPageKeys.filter(page => application.data.pages[page].content.trim()).map(page => ({ url: `${siteUrl}/yurtpusula/${page}`, changeFrequency: "yearly" as const, priority: 0.4 })) : []),
     ...detailRoutes.filter((route) => {
       if (seenUrls.has(route.url)) return false;
       seenUrls.add(route.url);

@@ -147,8 +147,15 @@ function check(name, fn) {
     policyVersion: "1.0",
     effectiveDate: "2026-12-22",
     requestRetentionDays: 30,
-    pages: { "privacy-policy": page, "delete-account": page, support: page },
+    pages: { "privacy-policy": page, "delete-account": page, support: page, "terms-of-service": page },
   };
+  const legacy = { ...doc, pages: { ...doc.pages } };
+  delete legacy.pages["terms-of-service"];
+  check("legacy published three-page document remains readable", () => assert.ok(validation.parseDocument(legacy, true)));
+  check("new publication requires terms", () => assert.equal(validation.parseDocument(legacy, true, true), null));
+  check("normalized legacy blank terms remain readable", () => assert.ok(validation.parseDocument(validation.parseDocument(legacy, true), true)));
+  check("complete four-page publication accepted", () => assert.ok(validation.parseDocument(doc, true, true)));
+  check("blank terms rejected for new publication", () => assert.equal(validation.parseDocument({ ...doc, pages: { ...doc.pages, "terms-of-service": { ...page, content: "" } } }, true, true), null));
   check("draft initially absent", () => assert.equal(records.size, 0));
   let result = await call("publicDocument");
   check("unpublished public rejected", () =>

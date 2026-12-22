@@ -1,3 +1,4 @@
+import { termsOfService } from "./termsOfService";
 import type { PageDocument } from "./types";
 
 /** Prepared from the current local-only game implementation. Not published automatically. */
@@ -8,6 +9,7 @@ export const yurtPusulaDraft: PageDocument = {
   effectiveDate: "",
   requestRetentionDays: 30,
   pages: {
+    "terms-of-service": termsOfService,
     "privacy-policy": {
       title: "YurtPusula Gizlilik Politikası",
       titleEn: "YurtPusula Privacy Policy",

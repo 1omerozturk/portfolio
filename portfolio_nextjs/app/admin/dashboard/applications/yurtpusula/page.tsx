@@ -12,13 +12,16 @@ const pageOptions: { key: AppPageKey; label: string; path: string }[] = [
   { key: "privacy-policy", label: "Gizlilik politikası", path: "/yurtpusula/privacy-policy" },
   { key: "delete-account", label: "Hesap silme yardımı", path: "/yurtpusula/delete-account" },
   { key: "support", label: "Destek", path: "/yurtpusula/support" },
+  { key: "terms-of-service", label: "Hizmet şartları", path: "/yurtpusula/terms-of-service" },
 ];
 const emptyConfirmations = { dataPractices: false, audienceReviewed: false, retentionReviewed: false };
 type Confirmations = typeof emptyConfirmations;
 type Action = "save-draft" | "publish";
 
 function cloneDocument(value: PageDocument): PageDocument {
-  return { ...value, pages: Object.fromEntries(Object.entries(value.pages).map(([key, page]) => [key, { ...page }])) as PageDocument["pages"] };
+  const terms = value.pages["terms-of-service"];
+  const pages = { ...value.pages, "terms-of-service": terms && (terms.title || terms.content || terms.titleEn || terms.contentEn) ? terms : yurtPusulaDraft.pages["terms-of-service"] };
+  return { ...value, pages: Object.fromEntries(Object.entries(pages).map(([key, page]) => [key, { ...page }])) as PageDocument["pages"] };
 }
 
 export default function YurtPusulaPages() {
@@ -64,7 +67,7 @@ export default function YurtPusulaPages() {
     const action: Action = submitter?.value === "publish" ? "publish" : "save-draft";
     if (action === "publish" && !readyToPublish) { setError("Yayımlamadan önce veri işleme, hedef kitle ve saklama bilgilerini doğrulayın."); return; }
     if (action === "publish" && pageOptions.some(({ key }) => !document.pages[key].title.trim() || !document.pages[key].content.trim())) {
-      setError("Yayımlamak için üç sayfanın Türkçe başlığı ve içeriği tamamlanmalıdır.");
+      setError("Yayımlamak için dört sayfanın Türkçe başlığı ve içeriği tamamlanmalıdır.");
       return;
     }
     if (new TextEncoder().encode(JSON.stringify({ ...document, action, confirmations })).length > 180000) {
@@ -77,13 +80,13 @@ export default function YurtPusulaPages() {
       setPublished(result.published);
       setConfirmations({ ...emptyConfirmations });
       setNotice(action === "publish" ? "YurtPusula sayfaları yayımlandı. Herkese açık bağlantıları kontrol edebilirsiniz." : "Taslak kaydedildi. Mevcut yayımlanmış sayfalar değiştirilmedi.");
-    } catch { setError("Sayfalar kaydedilemedi. Bilgileri ve API bağlantısını kontrol edip yeniden deneyin."); }
+    } catch (error) { setError(error instanceof Error && error.message === "APP_PAGES_SCHEMA_OUTDATED" ? "API, hizmet şartları metnini eksiksiz kaydettiğini doğrulayamadı. Backend sürümünü güncelleyip metni kontrol edin; işlem başarılı kabul edilmedi." : "Sayfalar kaydedilemedi. Bilgileri ve API bağlantısını kontrol edip yeniden deneyin."); }
     finally { setSaving(null); }
   }
 
   return <section className="mx-auto max-w-5xl">
     <AdminPageHeading className="mb-3 text-3xl font-bold">YurtPusula sayfaları</AdminPageHeading>
-    <p className="mb-6 max-w-3xl text-quiet">Gizlilik, hesap silme yardımı ve destek metinlerini birlikte yönetin. Taslak kaydı yayımlanmış metni değiştirmez; yayımla işlemi üç sayfayı aynı sürümle günceller.</p>
+    <p className="mb-6 max-w-3xl text-quiet">Gizlilik, hizmet şartları, hesap silme yardımı ve destek metinlerini birlikte yönetin. Taslak kaydı yayımlanmış metni değiştirmez; yayımla işlemi dört sayfayı aynı sürümle günceller.</p>
     <nav aria-label="YurtPusula yönetim bağlantıları" className="mb-6 flex flex-wrap gap-3"><Link href="/admin/dashboard/app-requests" className="button-secondary">Uygulama talepleri</Link>{pageOptions.map(page => <a key={page.key} href={page.path} target="_blank" rel="noopener noreferrer" className="button-secondary">{page.label} ↗<span className="sr-only"> (yeni sekmede açılır)</span></a>)}</nav>
     {loading ? <p role="status" className="surface-card p-6">Sayfa bilgileri yükleniyor…</p> : failed ? <div className="surface-card p-6" role="alert"><p>Sayfa bilgileri yüklenemedi. Mevcut kaydın üzerine yazmamak için editör açılmadı.</p><button type="button" className="button-secondary mt-4" onClick={() => { setLoading(true); setAttempt(value => value + 1); }}>Yeniden dene</button></div> : document && <>
       <div className="surface-card mb-6 grid gap-3 p-5 sm:grid-cols-2" aria-label="Yayın durumu">
@@ -115,7 +118,7 @@ export default function YurtPusulaPages() {
               ["retentionReviewed", "Destek adresini, web taleplerinin saklama süresini ve silme açıklamalarını doğruladım."],
             ] as const).map(([name, label]) => <label key={name} className="flex items-start gap-3"><input type="checkbox" className="mt-1 shrink-0" checked={confirmations[name]} onChange={event => setConfirmations(previous => ({ ...previous, [name]: event.target.checked }))} /><span>{label}</span></label>)}
           </section>
-          <div className="flex flex-wrap gap-3"><button type="submit" name="action" value="save-draft" formNoValidate className="button-secondary">{saving === "save-draft" ? "Taslak kaydediliyor…" : "Taslağı kaydet"}</button><button type="submit" name="action" value="publish" className="button-primary" disabled={!readyToPublish}>{saving === "publish" ? "Yayımlanıyor…" : "Üç sayfayı yayımla"}</button></div>
+          <div className="flex flex-wrap gap-3"><button type="submit" name="action" value="save-draft" formNoValidate className="button-secondary">{saving === "save-draft" ? "Taslak kaydediliyor…" : "Taslağı kaydet"}</button><button type="submit" name="action" value="publish" className="button-primary" disabled={!readyToPublish}>{saving === "publish" ? "Yayımlanıyor…" : "Dört sayfayı yayımla"}</button></div>
         </fieldset>
         {error && <p role="alert" className="text-danger">{error}</p>}{notice && <p role="status" className="text-ink">{notice}</p>}
       </form>

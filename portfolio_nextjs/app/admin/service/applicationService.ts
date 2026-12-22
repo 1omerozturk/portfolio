@@ -79,13 +79,20 @@ export const ApplicationAdminService = {
     action: "save-draft" | "publish",
     confirmations?: PublishConfirmations,
   ) {
-    return bundle(
+    const result = bundle(
       await request("/app-pages/yurtpusula", "PUT", {
         ...document,
         action,
         ...(confirmations ? { confirmations } : {}),
       }),
     );
+    const saved = action === "publish" ? result.published : result.draft;
+    const expected = document.pages["terms-of-service"];
+    const actual = saved?.pages["terms-of-service"];
+    if (!actual || (["title", "titleEn", "content", "contentEn"] as const).some(field => actual[field] !== expected[field].trim())) {
+      throw new Error("APP_PAGES_SCHEMA_OUTDATED");
+    }
+    return result;
   },
   async getRequests(
     query: string,

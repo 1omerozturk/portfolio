@@ -1,5 +1,5 @@
 const APP_ID = "yurtpusula";
-const PAGE_SLUGS = ["privacy-policy", "delete-account", "support"];
+const PAGE_SLUGS = ["privacy-policy", "delete-account", "support", "terms-of-service"];
 const TYPES = ["support", "deletion"];
 const STATUSES = [
   "new",
@@ -31,7 +31,7 @@ function validDate(value) {
     parsed.toISOString().slice(0, 10) === value
   );
 }
-function parseDocument(input, publish = false) {
+function parseDocument(input, publish = false, requireTerms = false) {
   if (!isObject(input) || !isObject(input.pages)) return null;
   const developerName = text(input.developerName, 200, publish);
   const supportEmail = text(input.supportEmail, 254, publish);
@@ -58,12 +58,17 @@ function parseDocument(input, publish = false) {
     return null;
   const pages = {};
   for (const slug of PAGE_SLUGS) {
+    if (slug === 'terms-of-service' && input.pages[slug] === undefined && !requireTerms) {
+      pages[slug] = { title: '', titleEn: '', content: '', contentEn: '' };
+      continue;
+    }
     if (!isObject(input.pages[slug])) return null;
+    const required = publish && (slug !== 'terms-of-service' || requireTerms);
     const raw = input.pages[slug];
     const page = {
-      title: text(raw.title, 200, publish),
+      title: text(raw.title, 200, required),
       titleEn: text(raw.titleEn, 200),
-      content: text(raw.content, 100000, publish),
+      content: text(raw.content, 100000, required),
       contentEn: text(raw.contentEn, 100000),
     };
     if (Object.values(page).some((value) => value === null)) return null;
@@ -89,7 +94,7 @@ function validateDocument(req, res, next) {
   const action = req.body?.action;
   if (!["save-draft", "publish"].includes(action))
     return res.status(400).json({ message: "Geçersiz kayıt işlemi." });
-  const document = parseDocument(req.body, action === "publish");
+  const document = parseDocument(req.body, action === "publish", action === "publish");
   if (!document)
     return res
       .status(400)

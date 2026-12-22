@@ -2,6 +2,7 @@ export const appPageKeys = [
   "privacy-policy",
   "delete-account",
   "support",
+  "terms-of-service",
 ] as const;
 export type AppPageKey = (typeof appPageKeys)[number];
 export type AppPageContent = {
@@ -68,7 +69,9 @@ export function parsePageDocument(value: unknown): PageDocument | null {
     typeof data.pages !== "object"
   )
     return null;
-  const pages = data.pages as Record<string, Record<string, unknown>>;
+  const pages = { ...(data.pages as Record<string, Record<string, unknown>>) };
+  // Older published bundles remain valid until terms are explicitly published.
+  if (pages["terms-of-service"] === undefined) pages["terms-of-service"] = { title: "", titleEn: "", content: "", contentEn: "" };
   if (
     !appPageKeys.every(
       (key) =>
