@@ -30,6 +30,7 @@ function formatDate(value: string) {
 }
 
 export default function ApplicationRequests() {
+  const [appId, setAppId] = useState("yurtpusula");
   const [requests, setRequests] = useState<AppRequest[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<AppRequestStatus>("new");
@@ -51,7 +52,7 @@ export default function ApplicationRequests() {
   useEffect(() => {
     let active = true;
     const query = new URLSearchParams({
-      appId: "yurtpusula",
+      appId,
       page: String(page),
       limit: "10",
     });
@@ -77,7 +78,7 @@ export default function ApplicationRequests() {
     return () => {
       active = false;
     };
-  }, [page, filterStatus, filterType, attempt]);
+  }, [page, filterStatus, filterType, attempt, appId]);
 
   function open(request: AppRequest) {
     setSelectedId(request.id);
@@ -172,17 +173,18 @@ export default function ApplicationRequests() {
         Uygulama talepleri
       </AdminPageHeading>
       <p className="mb-6 max-w-3xl text-quiet">
-        YurtPusula destek ve hesap/veri silme yardımı talepleri. Oyunun yerel
+        Oyun destek ve hesap/veri silme yardımı talepleri. Oyunun yerel
         profilleri cihazda tutulur; burada talep durumunu değiştirmek oyun
         hesabını uzaktan silmez.
       </p>
       <Link
-        href="/admin/dashboard/applications/yurtpusula"
+        href={`/admin/dashboard/applications/${appId}`}
         className="button-secondary mb-6"
       >
         YurtPusula sayfalarını yönet
       </Link>
-      <div className="surface-card mb-6 grid gap-4 p-5 sm:grid-cols-2">
+      <label className="mb-6 block font-semibold">Oyun<select className="form-field mt-2" value={appId} disabled={saving} onChange={event => { setAppId(event.target.value); setPage(1); setSelectedId(null); setLoading(true); }}><option value="yurtpusula">YurtPusula</option><option value="son-vagon">Son Vagon</option></select></label>
+    <div className="surface-card mb-6 grid gap-4 p-5 sm:grid-cols-2">
         <div>
           <label
             htmlFor="app-request-type"

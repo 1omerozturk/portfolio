@@ -1,18 +1,18 @@
-const service = require('../service/yurtpusula')
-const validation = require('../middleware/yurtpusulaValidation')
-const admin = require('../middleware/admin')
-const rateLimit = require('../middleware/rateLimit')
-
-// Install onto the existing routers after their objectBody middleware.
-// Their existing router.param('id', validId) also applies to the PATCH route.
+const service = require('../service/yurtpusula');
+const validation = require('../middleware/yurtpusulaValidation');
+const admin = require('../middleware/admin');
+const rateLimit = require('../middleware/rateLimit');
+const services = Object.fromEntries(validation.APP_IDS.map(id => [id, service.forApplication(id)]));
 exports.registerPublic = router => {
-  router.get('/app-pages/yurtpusula', rateLimit({ limit: 40, windowMs: 60000 }), service.publicDocument)
-  router.post('/app-requests', rateLimit({ limit: 5, windowMs: 60000 }), validation.validateRequest, service.createRequest)
-}
+  for (const id of validation.APP_IDS) router.get('/app-pages/' + id, rateLimit({limit:120, windowMs:60000}), services[id].publicDocument);
+  router.post('/app-requests', rateLimit({limit:5, windowMs:60000}), validation.validateRequest, (req,res) => services[req.body.appId].createRequest(req,res));
+};
 exports.registerAdmin = router => {
-  router.get('/app-pages/yurtpusula', admin, service.adminDocument)
-  router.put('/app-pages/yurtpusula', admin, validation.validateDocument, service.saveDocument)
-  router.get('/app-requests', admin, validation.validateList, service.listRequests)
-  router.patch('/app-requests/:id', admin, validation.validateStatus, service.updateRequest)
-  router.delete('/app-requests/:id', admin, service.deleteRequest)
-}
+  for (const id of validation.APP_IDS) {
+    router.get('/app-pages/' + id, admin, services[id].adminDocument);
+    router.put('/app-pages/' + id, admin, validation.validateDocument, services[id].saveDocument);
+  }
+  router.get('/app-requests', admin, validation.validateList, (req,res) => services[req.applicationQuery.appId].listRequests(req,res));
+  router.patch('/app-requests/:id', admin, validation.validateStatus, service.updateRequest);
+  router.delete('/app-requests/:id', admin, service.deleteRequest);
+};

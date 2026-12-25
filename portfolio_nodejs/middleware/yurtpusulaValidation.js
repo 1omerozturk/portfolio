@@ -1,4 +1,5 @@
 const APP_ID = "yurtpusula";
+const APP_IDS = ["yurtpusula", "son-vagon"];
 const PAGE_SLUGS = ["privacy-policy", "delete-account", "support", "terms-of-service"];
 const TYPES = ["support", "deletion"];
 const STATUSES = [
@@ -122,7 +123,7 @@ function validateDocument(req, res, next) {
 }
 function validateRequest(req, res, next) {
   const body = req.body;
-  if (!isObject(body) || body.appId !== APP_ID || !TYPES.includes(body.type))
+  if (!isObject(body) || !APP_IDS.includes(body.appId) || !TYPES.includes(body.type))
     return res.status(400).json({ message: "Geçersiz uygulama talebi." });
   const website = body.website === undefined ? "" : text(body.website, 300);
   if (website === null)
@@ -168,7 +169,7 @@ function validateList(req, res, next) {
   const page = integer(req.query.page, 1, 100000);
   const limit = integer(req.query.limit, 20, 50);
   if (
-    !optional(req.query.appId, [APP_ID]) ||
+    !optional(req.query.appId, APP_IDS) ||
     !optional(req.query.type, TYPES) ||
     !optional(req.query.status, STATUSES) ||
     page === null ||
@@ -178,6 +179,7 @@ function validateList(req, res, next) {
       .status(400)
       .json({ message: "Talep filtrelerini veya sayfalamayı kontrol edin." });
   req.applicationQuery = {
+    appId: req.query.appId || APP_ID,
     page,
     limit,
     type: req.query.type || "",
@@ -204,6 +206,7 @@ function validateStatus(req, res, next) {
 }
 module.exports = {
   APP_ID,
+  APP_IDS,
   PAGE_SLUGS,
   TYPES,
   STATUSES,

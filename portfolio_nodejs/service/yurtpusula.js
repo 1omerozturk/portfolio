@@ -1,11 +1,13 @@
 const db = require("../config/firebase");
 const {
-  APP_ID,
+  APP_IDS,
   parseDocument,
   STATUSES,
   TYPES,
 } = require("../middleware/yurtpusulaValidation");
 
+function createService(APP_ID) {
+const handlers = {};
 const pageRef = () => db.collection("appPages").doc(APP_ID);
 const requestCollection = () => db.collection("appRequests");
 const LIST_CAP = 500;
@@ -51,7 +53,7 @@ function requestResponse(snapshot) {
   const expiresAt = toIso(value.expiresAt);
   return {
     id: snapshot.id,
-    appId: APP_ID,
+    appId: value.appId,
     type: TYPES.includes(value.type) ? value.type : "support",
     email: safeText(value.email),
     subject: safeText(value.subject),
@@ -70,7 +72,7 @@ function requestResponse(snapshot) {
   };
 }
 
-exports.publicDocument = async (req, res) => {
+handlers.publicDocument = async (req, res) => {
   try {
     const snapshot = await pageRef().get();
     const published = snapshot.exists
@@ -89,7 +91,7 @@ exports.publicDocument = async (req, res) => {
     return unavailable(res);
   }
 };
-exports.adminDocument = async (req, res) => {
+handlers.adminDocument = async (req, res) => {
   noStore(res);
   try {
     const snapshot = await pageRef().get();
@@ -98,7 +100,7 @@ exports.adminDocument = async (req, res) => {
     return unavailable(res);
   }
 };
-exports.saveDocument = async (req, res) => {
+handlers.saveDocument = async (req, res) => {
   noStore(res);
   const { action, document } = req.applicationPage;
   try {
@@ -138,7 +140,7 @@ exports.saveDocument = async (req, res) => {
     return unavailable(res);
   }
 };
-exports.createRequest = async (req, res) => {
+handlers.createRequest = async (req, res) => {
   noStore(res);
   const input = req.applicationRequest;
   if (input.honeypot) return res.status(201).json({ received: true });
@@ -184,7 +186,7 @@ exports.createRequest = async (req, res) => {
     return unavailable(res);
   }
 };
-exports.listRequests = async (req, res) => {
+handlers.listRequests = async (req, res) => {
   noStore(res);
   try {
     const { page, limit, type, status } = req.applicationQuery;
@@ -225,7 +227,7 @@ exports.listRequests = async (req, res) => {
     return unavailable(res);
   }
 };
-exports.updateRequest = async (req, res) => {
+handlers.updateRequest = async (req, res) => {
   noStore(res);
   try {
     const ref = requestCollection().doc(req.params.id);
@@ -233,7 +235,7 @@ exports.updateRequest = async (req, res) => {
     const now = new Date();
     const result = await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
-      if (!snapshot.exists || snapshot.data().appId !== APP_ID)
+      if (!snapshot.exists || !APP_IDS.includes(snapshot.data().appId))
         return { code: "not-found" };
       const previous = snapshot.data();
       if (!STATUSES.includes(previous.status))
@@ -270,13 +272,13 @@ exports.updateRequest = async (req, res) => {
     return unavailable(res);
   }
 };
-exports.deleteRequest = async (req, res) => {
+handlers.deleteRequest = async (req, res) => {
   noStore(res);
   try {
     const ref = requestCollection().doc(req.params.id);
     const deleted = await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
-      if (!snapshot.exists || snapshot.data().appId !== APP_ID) return false;
+      if (!snapshot.exists || !APP_IDS.includes(snapshot.data().appId)) return false;
       transaction.delete(ref);
       return true;
     });
@@ -286,3 +288,7 @@ exports.deleteRequest = async (req, res) => {
     return unavailable(res);
   }
 };
+
+return handlers;
+}
+module.exports = { ...createService("yurtpusula"), forApplication: createService };

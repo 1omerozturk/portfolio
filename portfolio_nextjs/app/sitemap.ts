@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getYurtPusulaPages } from "./applications/publicPages";
+import { applicationIds } from "./applications/registry";
+import { getApplicationPages } from "./applications/publicPages";
 import { appPageKeys } from "./applications/types";
 import {
   API_BASE_URL,
@@ -26,6 +27,7 @@ const publicRoutes = [
   "/contents",
   "/contact",
   "/yurtpusula",
+  "/son-vagon",
 ];
 
 const apiUrl = API_BASE_URL;
@@ -74,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [projects, blogs, application] = await Promise.all([
     getPublicEntries("/user/projects", "projects"),
     getPublishedBlogs(),
-    getYurtPusulaPages(),
+    Promise.all(applicationIds.map(id => getApplicationPages(id))),
   ]);
 
   const detailRoutes = [
@@ -114,7 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         route === "" ? ("weekly" as const) : ("monthly" as const),
       priority: route === "" ? 1 : 0.6,
     })),
-    ...(application.status === "ok" ? appPageKeys.filter(page => application.data.pages[page].content.trim()).map(page => ({ url: `${siteUrl}/yurtpusula/${page}`, changeFrequency: "yearly" as const, priority: 0.4 })) : []),
+    ...application.flatMap((result, index) => result.status === "ok" ? appPageKeys.filter(page => result.data.pages[page].content.trim()).map(page => ({ url: `${siteUrl}/${applicationIds[index]}/${page}`, changeFrequency: "yearly" as const, priority: 0.4 })) : []),
     ...detailRoutes.filter((route) => {
       if (seenUrls.has(route.url)) return false;
       seenUrls.add(route.url);

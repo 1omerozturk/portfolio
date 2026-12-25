@@ -6,9 +6,9 @@ import { parsePageDocument, type PageDocument } from "./types";
 type Result =
   | { status: "ok"; data: PageDocument }
   | { status: "unpublished" | "unavailable" };
-export const getYurtPusulaPages = cache(async (): Promise<Result> => {
+export const getApplicationPages = cache(async (appId: string): Promise<Result> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/user/app-pages/yurtpusula`, {
+    const response = await fetch(`${API_BASE_URL}/user/app-pages/${encodeURIComponent(appId)}`, {
       next: { revalidate: 60 },
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(Math.min(8000, PUBLIC_API_TIMEOUT_MS)),
@@ -28,3 +28,5 @@ export const getYurtPusulaPages = cache(async (): Promise<Result> => {
     return { status: "unavailable" };
   }
 });
+
+export const getYurtPusulaPages = () => getApplicationPages("yurtpusula");

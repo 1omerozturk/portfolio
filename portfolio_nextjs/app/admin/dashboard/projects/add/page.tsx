@@ -1,4 +1,5 @@
 "use client";
+import { sonVagonProjectDraft } from "../../../../applications/sonVagonProjectDraft";
 import AdminPageHeading from "../../../components/AdminPageHeading";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -43,6 +44,7 @@ export default function ProjectAdd({ project }: { project?: Record<string, unkno
   return <section className="mx-auto max-w-2xl">
     <Link href="/admin/dashboard/projects" className="button-secondary mb-6">Projelere dön</Link>
     <AdminPageHeading className="mb-6 text-3xl font-bold">{project ? "Projeyi düzenle" : "Proje ekle"}</AdminPageHeading>
+    {!project && <button type="button" className="button-secondary mb-5" onClick={() => { if ((data.title || data.description || data.images) && !window.confirm("Formdaki içerik Son Vagon taslağıyla değiştirilsin mi?")) return; setData({ ...sonVagonProjectDraft }); }}>Son Vagon taslağını doldur</button>}
     <form className="surface-card grid gap-5 p-5 sm:p-8" onSubmit={submit} aria-busy={saving}>
       <p className="text-sm text-quiet">İngilizce alanları boş bırakırsanız İngilizce sayfada Türkçe içerik gösterilir.</p><fieldset disabled={saving} className="grid min-w-0 gap-5"><legend className="sr-only">Proje bilgileri</legend>
         {fields.map(field => <div key={field.name}>

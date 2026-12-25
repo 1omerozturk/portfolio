@@ -20,7 +20,7 @@ export default function AppProviders({
   const dictionary = getDictionary(localeFromPath(pathname));
   const isAdminRoute = pathname.startsWith("/admin");
   const publicPath = pathname.replace(/^\/en(?=\/|$)/, "");
-  const isApplicationRoute = publicPath === "/yurtpusula" || publicPath.startsWith("/yurtpusula/");
+  const isApplicationRoute = ["/yurtpusula", "/son-vagon"].some(path => publicPath === path || publicPath.startsWith(`${path}/`));
 
   return (
     <ThemeProvider>

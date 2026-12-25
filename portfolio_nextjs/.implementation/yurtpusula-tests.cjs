@@ -83,6 +83,7 @@ db.collection = (name) => {
   return collection;
 };
 const sandbox = {
+  module: { exports: {} },
   exports: {},
   Date,
   require(name) {
@@ -95,7 +96,7 @@ vm.runInNewContext(
   fs.readFileSync(path.join(root, "service/yurtpusula.js"), "utf8"),
   sandbox,
 );
-const service = sandbox.exports;
+const service = sandbox.module.exports;
 function response() {
   return {
     statusCode: 200,
@@ -350,10 +351,27 @@ function check(name, fn) {
     ]),
   );
   routeSandbox.exports.registerAdmin(router);
-  check("all five admin routes require authentication first", () => {
-    assert.equal(routes.length, 5);
+  check("all seven admin routes require authentication first", () => {
+    assert.equal(routes.length, 7);
     routes.forEach((route) => assert.equal(route.handlers[0], adminMarker));
   });
+  const son = service.forApplication("son-vagon");
+  let res = response();
+  await son.publicDocument({}, res);
+  check("Son Vagon is initially unpublished", () => assert.equal(res.statusCode, 404));
+  res = response();
+  await son.saveDocument({ applicationPage: {action: "publish", document: {...doc, policyVersion: "3.0"}}, user: {id:"test-admin"} }, res);
+  res = response(); await service.publicDocument({}, res);
+  check("publishing Son Vagon preserves YurtPusula", () => assert.equal(res.body.policyVersion, "1.0"));
+  const sonRequest = validated(validation.validateRequest, {appId:"son-vagon", type:"support",email:"test@example.invalid",subject:"Son Vagon",message:"Offline help"});
+  check("Son Vagon request validation accepted", () => assert.equal(sonRequest.next,true));
+  res = response(); await son.createRequest(sonRequest.req,res);
+  check("Son Vagon request accepted", () => assert.equal(res.statusCode,201));
+  const query = validated(validation.validateList,{}, {appId:"son-vagon",page:"1",limit:"10"});
+  check("request filter retains selected game", () => assert.equal(query.req.applicationQuery.appId,"son-vagon"));
+  res=response(); await son.listRequests(query.req,res);
+  check("Son Vagon list excludes YurtPusula", () => {assert.equal(res.body.total,1);assert.equal(res.body.requests[0].appId,"son-vagon");});
+  check("unknown game still rejected", () => assert.equal(validated(validation.validateRequest,{appId:"unknown",type:"support"}).res.statusCode,400));
   console.log(
     "RESULT " + checks + " checks passed; isolated in-memory database only.",
   );

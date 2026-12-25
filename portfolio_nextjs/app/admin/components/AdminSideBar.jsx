@@ -9,7 +9,7 @@ const links = [
   ["Genel bakış", "", FiGrid], ["Hakkımda", "/about", FiUser], ["Sosyal bağlantılar", "/social", FiShare2],
   ["Eğitim", "/educations", FiBookOpen], ["Deneyim", "/experiences", FiBriefcase], ["Projeler", "/projects", FiFolder],
   ["Yetenekler", "/skills", FiCode], ["İçerikler", "/contents", FiLink], ["Sertifikalar", "/certificates", FiAward],
-  ["YurtPusula", "/applications/yurtpusula", FiCompass], ["Uygulama talepleri", "/app-requests", FiInbox],
+  ["YurtPusula", "/applications/yurtpusula", FiCompass], ["Son Vagon", "/applications/son-vagon", FiCompass], ["Uygulama talepleri", "/app-requests", FiInbox],
   ["Blog", "/blogs", FiEdit3], ["Diller", "/languages", FiGlobe], ["Hobiler", "/hobbies", FiHeart], ["Mesajlar", "/contacts", FiMail],
 ];
 

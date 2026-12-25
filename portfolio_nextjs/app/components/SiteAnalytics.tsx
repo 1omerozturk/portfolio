@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const measurementId = "G-E17H5FDP93";
 export default function SiteAnalytics() {
   const pathname = usePathname().replace(/^\/en(?=\/|$)/, "");
-  const excluded = pathname.startsWith("/admin") || pathname === "/yurtpusula" || pathname.startsWith("/yurtpusula/");
+  const excluded = pathname.startsWith("/admin") || ["/yurtpusula", "/son-vagon"].some(path => pathname === path || pathname.startsWith(`${path}/`));
   useEffect(() => {
     // Disable an already loaded tag when entering a privacy/support route.
     (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = excluded;

@@ -71,16 +71,17 @@ function appRequest(value: Record<string, unknown>): AppRequest {
   };
 }
 export const ApplicationAdminService = {
-  async getPages() {
-    return bundle(await request("/app-pages/yurtpusula"));
+  async getPages(appId = "yurtpusula") {
+    return bundle(await request(`/app-pages/${encodeURIComponent(appId)}`));
   },
   async savePages(
     document: PageDocument,
     action: "save-draft" | "publish",
     confirmations?: PublishConfirmations,
+    appId = "yurtpusula",
   ) {
     const result = bundle(
-      await request("/app-pages/yurtpusula", "PUT", {
+      await request(`/app-pages/${encodeURIComponent(appId)}`, "PUT", {
         ...document,
         action,
         ...(confirmations ? { confirmations } : {}),
