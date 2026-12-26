@@ -37,7 +37,7 @@ const YoutubeSection = () => {
         rel="noopener noreferrer"
         className="subscribe-btn"
       >
-        <FaYoutube aria-hidden="true" /> {en ? "Subscribe to my YouTube channel" : "YouTube kanalıma abone ol"}
+        <FaYoutube className="bg-slate-950" aria-hidden="true" /> {en ? "Subscribe to my YouTube channel" : "YouTube kanalıma abone ol"}
       </a>
     </section>
   );
