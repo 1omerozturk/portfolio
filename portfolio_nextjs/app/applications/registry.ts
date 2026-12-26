@@ -9,7 +9,7 @@ export const applications = {
     draft: yurtPusulaDraft,
     projectId: "vl7XoKnZ9M0EqLS0pTEL",
     projectTitle: "YurtPusula",
-    testLink:"https://play.google.com/apps/testing/com.ozturkdev.yurtpusula"
+    testLink:"https://groups.google.com/g/yurt-pusula-test"
   },
   "son-vagon": {
     id: "son-vagon",
@@ -17,7 +17,7 @@ export const applications = {
     draft: sonVagonDraft,
     projectId: "",
     projectTitle: "Son Vagon",
-    testLink:"https://play.google.com/apps/testing/com.ozturkdev.sonvagon"
+    testLink:"https://groups.google.com/g/yurt-pusula-test"
   },
 } as const;
 export function isApplicationId(value: string): value is ApplicationId {
