@@ -35,9 +35,9 @@ const YoutubeSection = () => {
         href="https://www.youtube.com/@omer.ozturk?sub_confirmation=1"
         target="_blank"
         rel="noopener noreferrer"
-        className="subscribe-btn"
+        className="bg-slate-950"
       >
-        <FaYoutube className="bg-slate-950" aria-hidden="true" /> {en ? "Subscribe to my YouTube channel" : "YouTube kanalıma abone ol"}
+        <FaYoutube className="fill-red-600" aria-hidden="true" /> {en ? "Subscribe to my YouTube channel" : "YouTube kanalıma abone ol"}
       </a>
     </section>
   );
