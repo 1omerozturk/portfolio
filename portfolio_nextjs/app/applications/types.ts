@@ -14,6 +14,7 @@ export type AppPageContent = {
 export type PageDocument = {
   developerName: string;
   supportEmail: string;
+  testLink:string;
   policyVersion: string;
   effectiveDate: string;
   requestRetentionDays: number;
@@ -55,7 +56,7 @@ export function parsePageDocument(value: unknown): PageDocument | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
   if (
-    !["developerName", "supportEmail", "policyVersion", "effectiveDate"].every(
+    !["developerName", "supportEmail", "policyVersion", "testLink", "effectiveDate"].every(
       (key) => typeof data[key] === "string",
     )
   )
@@ -85,6 +86,7 @@ export function parsePageDocument(value: unknown): PageDocument | null {
   return {
     developerName: data.developerName as string,
     supportEmail: data.supportEmail as string,
+    testLink: data.testLink as string,
     policyVersion: data.policyVersion as string,
     effectiveDate: data.effectiveDate as string,
     requestRetentionDays: data.requestRetentionDays,

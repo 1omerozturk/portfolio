@@ -1,7 +1,7 @@
 import type { PageDocument } from "./types";
 
 export const sonVagonDraft: PageDocument = {
-  developerName: "ozturkdev", supportEmail: "ozturkdevv@gmail.com", policyVersion: "1.0", effectiveDate: "", requestRetentionDays: 30,
+  developerName: "ozturkdev", supportEmail: "ozturkdevv@gmail.com", testLink:"", policyVersion: "1.0", effectiveDate: "", requestRetentionDays: 30,
   pages: {
     "privacy-policy": {
       title: "Son Vagon Gizlilik Politikası", titleEn: "Son Vagon Privacy Policy",

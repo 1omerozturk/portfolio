@@ -5,6 +5,7 @@ import type { PageDocument } from "./types";
 export const yurtPusulaDraft: PageDocument = {
   developerName: "ozturkdev",
   supportEmail: "ozturkdevv@gmail.com",
+  testLink:"https://play.google.com/apps/testing/com.ozturkdev.yurtpusula",
   policyVersion: "1.0",
   effectiveDate: "",
   requestRetentionDays: 30,
