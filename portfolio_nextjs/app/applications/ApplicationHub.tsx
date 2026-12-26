@@ -109,7 +109,7 @@ export default async function ApplicationHub({
               <p>
                  {en
                 ? "Hi! I’m looking for testers for YurtPusula, my geography quiz game for Android. Google requires at least 12 testers to stay opted in for 14 days."
-                :"Merhaba! Android için geliştirdiğim coğrafya bilgi yarışması oyunu YurtPusula için test kullanıcıları arıyorum. Google, en az 12 test kullanıcısının 14 gün boyunca programda kalmasını şart koşuyor"
+                :"Merhaba! Android için geliştirdiğim coğrafya bilgi yarışması oyunu YurtPusula için test kullanıcıları arıyorum. Yapmanız gereken gruba katılmak, testçi olmak ve uygulamayı indirip 14 gün süreyle en az günde bir kez giriş yapmak. "
                  }
               </p>
               <div className="flex justify-center items-center gap-2">
